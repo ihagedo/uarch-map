@@ -93,6 +93,7 @@ class Param:
     supporting: list = field(default_factory=list)
     contradicting: list = field(default_factory=list)
     disputes: list = field(default_factory=list)
+    platform_notes: list = field(default_factory=list)
     conjecture: dict | None = None
     judgment: dict | None = None
 
@@ -286,6 +287,7 @@ class KB:
                 )
                 for d in v.get("disputes", [])
             ]
+            p.platform_notes = [n for n in v.get("platform_notes", []) if n.get("claim") in self.claims]
             p.block.params.append(p)
             self.params[k] = p
         for k, v in data["mechanisms"].items():

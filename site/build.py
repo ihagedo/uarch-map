@@ -312,7 +312,7 @@ def view_data(kb, geo, palette=None):
                 "judgment": p.judgment,
                 "simKey": p.sim_key,
                 "mechanism": p.mechanism.id if p.mechanism else None,
-                "for": [c.id for c in p.supporting],
+                "for": [c.id for c in p.supporting if c.id not in {n["claim"] for n in p.platform_notes}],
                 "against": [c.id for c in p.contradicting],
                 "disputes": [
                     {
@@ -323,6 +323,10 @@ def view_data(kb, geo, palette=None):
                         "ours": d.ours,
                     }
                     for d in p.disputes
+                ],
+                "platformNotes": [
+                    {"claim": n["claim"], "value": n["value"], "platform": n["platform"]}
+                    for n in p.platform_notes
                 ],
             }
             for p in kb.params.values()

@@ -1,7 +1,7 @@
-# uarch-re-m1-4c804f8.yaml
+# uarch-re-m1-341789f.yaml
 # Isaac Hagedorn, 2026
 # Our own measurements of an M1 Firestorm core under Asahi Linux, marked ours.
-session: uarch-re-m1-4c804f8
+session: uarch-re-m1-341789f
 source: uarch-re-m1
 
 claims:
@@ -141,52 +141,51 @@ claims:
     notes: "Reproduced (5 runs, sets 04,16; cpus 4,5,6,7; 2 days); runs and CIs 1.517 to 2. 2.988 GHz. Flags: placement: other chain orders disagree 2/5. plateau 2062-46658 jumps."
 
   - id: c-us-p3-3s-frontend-btb-spacing-l1i
-    text: "Our P3.3s probe reads frontend.btb_spacing.l1i as 196608 bytes on an M1 Firestorm core; jumps x spacing at the second tier's end is 192 KiB at 4, 16, 32, 64 and 128 B (177 KiB at 8 B): the tier follows code bytes, as the L1i does"
-    loc: "M1 run, set 45, p3.3s"
+    text: "Our P3.3s probe reads frontend.btb_spacing.l1i as 196608 bytes on an M1 Firestorm core (median of 2 runs); jumps x spacing at the second tier's end is 192 KiB at 4, 16, 32, 64 and 128 B, and less at 8 B: the tier follows code bytes, as the L1i does"
+    loc: "M1 run, set 48, p3.3s-cpu4"
     method: branch-sweep
     derivation: measured
     value: 196608
     unit: bytes
-    range: [181312, 196608]
     platform: asahi-linux
     supports: []
-    notes: "Single run (set 45; cpu 7); in-run CI 181312 to 196608. 2.988 GHz. Flags: btb.l1i_unmatched 1/1."
+    notes: "Two runs, agree (sets 45,48; cpus 4,7). 2.988 GHz. Flags: btb.l1i_unmatched 2/2. L1i tier by spacing 4 B 49041, 8 B 13464, 16 B 12288, 32 B 6144, 64 B 3072, 128 B 1536; value: jumps x spacing at the tier end; d log entries / d log s -0.925."
 
   - id: c-us-p3-7-frontend-mispredict-penalty
-    text: "Our P3.7 probe reads frontend.mispredict_penalty as 14.4 cycles on an M1 Firestorm core (median of 6 runs)"
-    loc: "M1 run, set 45, p3.7x"
+    text: "Our P3.7 probe reads frontend.mispredict_penalty as 14.4 cycles on an M1 Firestorm core (median of 7 runs)"
+    loc: "M1 run, set 48, p3.7x-cpu6"
     method: branch-sweep
     derivation: measured
     value: 14.4
     unit: cycles
-    range: [14.38, 14.43]
+    range: [14.36, 14.43]
     platform: asahi-linux
     supports: [dirpred.mispredict_penalty]
-    notes: "Reproduced (6 runs, sets 04,16,45; cpus 4,5,6,7; 3 days); runs and CIs 14.38 to 14.43. 2.988 GHz. fe_mispredict_w16384: (random - baseline) / 0.5, baseline data mode 2."
+    notes: "Reproduced (7 runs, sets 04,16,45,48; cpus 4,5,6,7; 3 days); runs and CIs 14.36 to 14.43. 2.988 GHz. fe_mispredict_w16384: (random - baseline) / 0.5, baseline data mode 2."
 
   - id: c-us-p1-8m-l1d-lat-base
-    text: "Our P1.8m probe reads L1D lat_base as 3.003 cycles on an M1 Firestorm core"
-    loc: "M1 run, set 46, p1.8m"
+    text: "Our P1.8m probe reads L1D lat_base as 3.006 cycles on an M1 Firestorm core (median of 2 runs)"
+    loc: "M1 run, set 48, p1.8m-cpu6"
     method: throughput
     derivation: measured
-    value: 3.003
+    value: 3.006
     unit: cycles
-    range: [2.983, 3.023]
+    range: [2.982, 3.034]
     platform: asahi-linux
     supports: [l1d.latency]
-    notes: "Single run (set 46; cpu 7); in-run CI 2.983 to 3.023. The load's result is the next load's base. 2.988 GHz. ldr x2, [x2]."
+    notes: "Two runs, agree (sets 46,48; cpus 6,7); runs and CIs 2.982 to 3.034. The load's result is the next load's base. 2.988 GHz. ldr x2, [x2]."
 
   - id: c-us-p1-8m-l1d-lat-reg
-    text: "Our P1.8m probe reads L1D lat_reg as 3.998 cycles on an M1 Firestorm core"
-    loc: "M1 run, set 46, p1.8m"
+    text: "Our P1.8m probe reads L1D lat_reg as 3.999 cycles on an M1 Firestorm core (median of 2 runs)"
+    loc: "M1 run, set 48, p1.8m-cpu6"
     method: throughput
     derivation: measured
-    value: 3.998
+    value: 3.999
     unit: cycles
     range: [3.995, 4.002]
     platform: asahi-linux
     supports: [l1d.latency_alu]
-    notes: "Single run (set 46; cpu 7); in-run CI 3.995 to 4.002. The load's result is the next load's index. 2.988 GHz. ldr x2, [x7, x2]."
+    notes: "Two runs, agree (sets 46,48; cpus 6,7); runs and CIs 3.995 to 4.002. The load's result is the next load's index. 2.988 GHz. ldr x2, [x7, x2]."
 
   - id: c-us-p2-1-dram-load-to-use
     text: "Our P2.1 probe reads DRAM load-to-use as 347.5 cycles; less our L2 load-to-use of the same runs (17.94 cycles), at 2.988 GHz, 110.4 ns on an M1 Firestorm core (median of 10 runs)"
@@ -271,15 +270,15 @@ claims:
     notes: "Reproduced (10 runs, sets 03,13,15,20; cpus 4,5,6,7; 3 days); runs and CIs 17.43 to 17.99. Load-to-load: ldr x, [x], no address add. Cores 4/5 read about 0.5 below 6/7. Raw pointer chain; masked 18.95; plain 18.96. 2.985 GHz."
 
   - id: c-us-p2-1-repl-l1d-ways-one-set
-    text: "Our P2.1-repl probe reads L1D ways (one set) as 8 lines on an M1 Firestorm core"
-    loc: "M1 run, set 46, p2.1-repl"
+    text: "Our P2.1-repl probe reads L1D ways (one set) as 8 lines on an M1 Firestorm core (median of 2 runs)"
+    loc: "M1 run, set 48, p2.1-repl-cpu6"
     method: pointer-chase
     derivation: measured
     value: 8
     unit: ways
     platform: asahi-linux
     supports: [l1d.assoc]
-    notes: "Single run (set 46; cpu 7). Cyclic chains of lines 16 KiB apart. 2.988 GHz. cycles per load, cyclic chains of 2..16 lines 16 KiB apart: 4.0 4.0 4.0 4.0 4.0 4.0 4.0 15.0 15.0 15.0 15.0 15.0 15.0 15.0 15.0."
+    notes: "Two runs, agree (sets 46,48; cpus 6,7). Cyclic chains of lines 16 KiB apart. 2.988 GHz. cycles per load, cyclic chains of 2..16 lines 16 KiB apart: 4.0 4.0 4.0 4.0 4.0 4.0 4.0 15.0 15.0 15.0 15.0 15.0 15.0 15.0 15.0."
 
   - id: c-us-p2-1-thp-l2-line-pair-steps-from-plus-0-b
     text: "Our P2.1-thp probe reads L2 line, pair steps from +0 B as 128 B on an M1 Firestorm core (median of 3 runs)"
@@ -437,16 +436,15 @@ claims:
     notes: "Reproduced (6 runs, sets 07,15,21; cpus 4,5,6,7; 3 days); runs and CIs 29.97 to 29.98. 2.988 GHz. above 2x the knee, over the flat level."
 
   - id: c-us-p2-5-store-load-pairs-tracked
-    text: "Our P2.5 probe reads store-load pairs tracked as 91.5 pairs on an M1 Firestorm core (median of 6 runs)"
-    loc: "M1 run, set 21, p2.5"
+    text: "Our P2.5 probe reads store-load pairs tracked as 96 pairs on an M1 Firestorm core (median of 8 runs)"
+    loc: "M1 run, set 48, p2.5x-cpu6"
     method: contention
     derivation: measured
-    value: 91.5
+    value: 96
     unit: entries
-    range: [91, 92]
     platform: asahi-linux
     supports: [lsu.lsdp_entries]
-    notes: "Reproduced (6 runs, sets 07,15,21; cpus 4,5,6,7; 3 days); spread 91 to 92. Store address delayed by udiv. 2.988 GHz. N store/load blocks, store address behind a divide; 2.0 -> 32.0 cycles per block."
+    notes: "Reproduced (8 runs, sets 07,15,21,46,48; cpus 4,5,6,7; 4 days). Re-read with the last-flat reader; the shipped hinge read 91-92, the logistic 101.6. P2.5x arm a: the same block, 8-pair grid. Store address delayed by udiv. 2.988 GHz."
 
   - id: c-us-p2-5-store-to-load-forwarding-forced-seq-5b094d
     text: "Our P2.5 probe reads store-to-load forwarding, forced-sequential pair as 7 cycles on an M1 Firestorm core (median of 6 runs)"
@@ -481,8 +479,8 @@ claims:
     notes: "3 runs on one day, agree (sets 34,41; cpus 4,6,7). Signature <= 1.5: no FDIP. 2.988 GHz. Flags: fdip.absent 3/3."
 
   - id: c-us-p1-5-dispatch-mul
-    text: "Our P1.5 probe reads dispatch.mul as 11 entries on an M1 Firestorm core (median of 11 runs)"
-    loc: "M1 run, set 45, p1.5d"
+    text: "Our P1.5 probe reads dispatch.mul as 11 entries on an M1 Firestorm core (median of 10 runs)"
+    loc: "M1 run, set 42, p1.5-masked-cpu6"
     method: wong-probe
     derivation: derived
     value: 11
@@ -490,7 +488,7 @@ claims:
     range: [10.99, 13.61]
     platform: asahi-linux
     supports: [dispatch.mul_entries]
-    notes: "Reproduced (11 runs, sets 08,14,21,30,42,45; cpus 4,5,6,7; 3 days); range with the resolution 10.99 to 13.61. Up to 2.6 more: the fit takes off 2 x t0 (1.05-1.28 cycles); FCMP reads 11.5 with it, 12.7 without. 2.988 GHz."
+    notes: "Reproduced (10 runs, sets 08,14,21,30,42; cpus 4,5,6,7; 3 days); range with the resolution 10.99 to 13.61. Up to 2.6 more: the fit takes off 2 x t0 (1.05-1.28 cycles); FCMP reads 11.5 with it, 12.7 without. 2.988 GHz."
 
   - id: c-us-p1-5-scheduler-fadd-masked
     text: "Our P1.5 probe reads scheduler.fadd as 156 entries; minus 4 x 36 scheduler entries, 12 entries on an M1 Firestorm core (median of 5 runs)"
@@ -526,6 +524,18 @@ claims:
     platform: asahi-linux
     supports: [sched_ls.entries]
     notes: "3 runs on one day, agree (sets 30,42; cpus 4,6,7). Knee + 1. Masked chain, out of the DMP's reach. 2.988 GHz."
+
+  - id: c-us-p1-5-scheduler-mul-masked
+    text: "Our P1.5 probe reads scheduler.mul as 67 entries; plus one, minus 12 dispatch entries, over the 2 multiply queues, 28 entries on an M1 Firestorm core (median of 5 runs)"
+    loc: "M1 run, set 45, p1.5u-cpu6"
+    method: wong-probe
+    derivation: derived
+    value: 28
+    unit: entries
+    range: [27.5, 28]
+    platform: asahi-linux
+    supports: [sched_int.entries_per_queue]
+    notes: "5 runs on one day, agree (sets 30,42,45; cpus 4,6,7); range with the resolution 27.5 to 28. (knee + 1 - 12) / 2: the two multiply queues only. Masked chain, out of the DMP's reach. 2.988 GHz."
 
   - id: c-us-p1-5-scheduler-store-masked
     text: "Our P1.5 probe reads scheduler.store as 47 entries; plus one, 48 entries on an M1 Firestorm core (median of 3 runs)"

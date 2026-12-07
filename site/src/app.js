@@ -29,8 +29,9 @@
   // source filter value: "" (all), "s:<source id>", or "a:<author>" for every source by that author
   const fromSource = (sid) => !state.source || (state.source.startsWith("s:") ? sid === state.source.slice(2)
     : D.sources[sid].author === state.source.slice(2));
+  const claimIds = (p) => p.for.concat(p.against, p.platformNotes.map((n) => n.claim));
   const visible = (p) => state.show.has(p.conf) && (!p.known || state.derivs.has(p.status)) &&
-    (!state.source || p.for.concat(p.against).some((cid) => fromSource(D.claims[cid].source)));
+    (!state.source || claimIds(p).some((cid) => fromSource(D.claims[cid].source)));
   const filtering = () => state.show.size < CONFS.length || state.derivs.size < DERIVS.length || !!state.source;
 
   function el(tag, attrs, parent) {
@@ -532,8 +533,9 @@
     };
     if (state.param) {
       const p = D.params[state.param], a = rowEnd(state.param);
-      // dashed: the losing side of an open dispute, and contradicting claims
-      const other = new Set(p.disputes.filter((d) => !d.resolution).flatMap((d) => d.claims.slice(1)).concat(p.against));
+      // dashed: the losing side of an open dispute, contradicting claims and platform notes
+      const other = new Set(p.disputes.filter((d) => !d.resolution).flatMap((d) => d.claims.slice(1))
+        .concat(p.against, p.platformNotes.map((n) => n.claim)));
       if (a) dossier.querySelectorAll(`[id="ev-${state.param}"] .claim`).forEach((card) => {
         const c = card.getBoundingClientRect();
         tie(a, [c.left, clampY(c.top + 18)], frameOf(state.param),
@@ -654,7 +656,7 @@
     dossier.style.cssText = b.hue || frame ? hue(b.hue || frame) : "";
     const params = b.params.map((pid) => [pid, D.params[pid]]);
     const known = params.filter(([, p]) => p.known).length;
-    const claims = new Set(params.flatMap(([, p]) => p.for.concat(p.against)));
+    const claims = new Set(params.flatMap(([, p]) => claimIds(p)));
     let h = `<div class="d-head"><p class="eyebrow"><span class="dot"></span>${b.region ? esc(b.region) + " · " : ""}${esc(b.stage)}</p>` +
       `<h2>${esc(b.name)}</h2>` + (b.desc ? `<p class="d-role">${esc(b.desc)}</p>` : "") +
       `<button type="button" class="d-close" id="d-close" aria-label="Close the dossier">×</button></div>`;
@@ -695,7 +697,7 @@
 
   function paramHTML(pid, p) {
     const open = state.param === pid;
-    const n = p.for.length + p.against.length;
+    const n = claimIds(p).length;
     const unit = p.known && p.unit ? `<small>${esc(p.unit)}</small>` : "";
     return `<li><button type="button" class="p-row conf-${p.conf}" data-param="${pid}" aria-expanded="${open}">` +
       glyphHTML(p.conf) +
@@ -713,6 +715,7 @@
     return j ? `<span class="judgment"><span class="ours-tag">Ours</span><b>${VERDICT[j.verdict]}.</b> ${esc(j.text)}</span>` : "";
   }
 
+  const PLATFORM = { "asahi-linux": "Asahi Linux" };
   function evidenceHTML(pid, p) {
     let h = `<div class="evidence" id="ev-${pid}">`;
     if (p.judgment) h += `<p class="ev-flag">${judgmentHTML(p.judgment)}</p>`;
@@ -724,10 +727,15 @@
     }
     if (p.for.length) h += `<h4 class="ev-h">Supporting claims (${p.for.length})</h4>` + p.for.map(claimHTML).join("");
     if (p.against.length) h += `<h4 class="ev-h">Contradicting claims (${p.against.length})</h4>` + p.against.map(claimHTML).join("");
+    for (const pl of new Set(p.platformNotes.map((n) => n.platform))) {
+      const notes = p.platformNotes.filter((n) => n.platform === pl);
+      h += `<h4 class="ev-h">On ${esc(PLATFORM[pl] || pl)}, a note, not a dispute (${notes.length})</h4>` +
+        notes.map((n) => claimHTML(n.claim)).join("");
+    }
     if (p.conj) {
       h += `<p class="hole-note">${esc(p.conj.text)}</p>`;
       if (p.conj.basis.length) h += `<h4 class="ev-h">Based on (${p.conj.basis.length})</h4>` + p.conj.basis.map(claimHTML).join("");
-    } else if (!p.for.length && !p.against.length) h += `<p class="hole-note">Nothing published.</p>`;
+    } else if (!claimIds(p).length) h += `<p class="hole-note">Nothing published.</p>`;
     return h + `</div>`;
   }
 
